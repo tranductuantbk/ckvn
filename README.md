@@ -91,6 +91,17 @@ GitHub chỉ **lưu** code, không **chạy** được trang này (GitHub Pages 
 
 Lưu ý gói Free: không ai truy cập 15 phút thì máy chủ ngủ, lần mở sau phải đợi ~1 phút + tải lại dữ liệu (khoảng 1–2 phút) vì ổ đĩa không lưu lại. Nếu nguồn VNDirect chặn máy chủ nước ngoài, dùng Cách 2.
 
+### Cách 3 — Streamlit Community Cloud (miễn phí, giao diện Streamlit)
+
+File `streamlit_app.py` là bản giao diện Streamlit, dùng chung dữ liệu & mô hình trong `app/`.
+
+1. Vào <https://share.streamlit.io> → đăng nhập bằng GitHub.
+2. **Create app** → **Deploy a public app from GitHub** → Repository: `tranductuantbk/ckvn`, Branch: `main`, Main file path: `streamlit_app.py`.
+3. **Advanced settings** → Python version **3.12** → **Deploy**. Đợi vài phút cài thư viện, lần mở đầu tải dữ liệu thêm 1–3 phút.
+
+App ngủ khi 12 giờ không có ai truy cập; người xem bấm nút để đánh thức. Chạy thử bản Streamlit trên máy: nhấp đúp `start-streamlit.bat` (cần chạy `start.bat` một lần trước để có `.venv`).
+Không chạy cùng lúc `start.bat` và `start-streamlit.bat` trên một máy vì cả hai dùng chung file dữ liệu `data/market.duckdb`.
+
 ### Cách 2 — Chạy trên máy bạn + Cloudflare Tunnel (miễn phí)
 
 1. Mở Command Prompt, cài cloudflared: `winget install --id Cloudflare.cloudflared`
@@ -127,6 +138,9 @@ Máy tính phải bật thì link mới chạy; link đổi mỗi lần khởi �
 ckvn/
 ├── start.bat / start-demo.bat   # nhấp đúp để chạy trên Windows
 ├── start-online.bat             # chạy + mở link online tạm (Cloudflare)
+├── start-streamlit.bat          # chạy bản Streamlit trên máy
+├── streamlit_app.py             # bản giao diện Streamlit (Streamlit Cloud)
+├── .streamlit/config.toml       # giao diện tối cho Streamlit
 ├── render.yaml                  # cấu hình đưa lên Render.com
 ├── run.py                       # khởi động máy chủ
 ├── requirements.txt
