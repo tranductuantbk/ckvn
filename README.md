@@ -102,6 +102,16 @@ File `streamlit_app.py` là bản giao diện Streamlit, dùng chung dữ liệu
 App ngủ khi 12 giờ không có ai truy cập; người xem bấm nút để đánh thức. Chạy thử bản Streamlit trên máy: nhấp đúp `start-streamlit.bat` (cần chạy `start.bat` một lần trước để có `.venv`).
 Không chạy cùng lúc `start.bat` và `start-streamlit.bat` trên một máy vì cả hai dùng chung file dữ liệu `data/market.duckdb`.
 
+### Dữ liệu dựng sẵn — mở app nhanh sau khi reboot
+
+Máy chủ miễn phí (Streamlit, Render) xoá file mỗi lần khởi động lại, nên app phải tải lại toàn bộ lịch sử. Để tránh chờ:
+
+- File `.github/workflows/snapshot.yml` cho GitHub tự chạy `tools/make_snapshot.py` lúc **16:15 mỗi ngày giao dịch**, đóng gói dữ liệu thành `snapshot.zip` và đưa lên **Releases** (thẻ `data-latest`).
+- Khi app khởi động mà chưa có dữ liệu, nó tải `snapshot.zip` (vài giây) rồi hiển thị ngay; phần dữ liệu mới hơn được cập nhật ở chế độ nền.
+- Lần đầu: vào tab **Actions** của repo → chọn **Cập nhật dữ liệu dựng sẵn** → **Run workflow**. Đợi 2–5 phút, thấy dấu ✓ xanh là xong.
+- Đổi địa chỉ snapshot (nếu đổi tên repo): đặt biến `VQD_SNAPSHOT_URL`.
+- GitHub tự tắt lịch chạy nếu repo không có hoạt động 60 ngày — khi đó vào Actions bật lại.
+
 ### Cách 2 — Chạy trên máy bạn + Cloudflare Tunnel (miễn phí)
 
 1. Mở Command Prompt, cài cloudflared: `winget install --id Cloudflare.cloudflared`
@@ -140,6 +150,8 @@ ckvn/
 ├── start-online.bat             # chạy + mở link online tạm (Cloudflare)
 ├── start-streamlit.bat          # chạy bản Streamlit trên máy
 ├── streamlit_app.py             # bản giao diện Streamlit (Streamlit Cloud)
+├── tools/make_snapshot.py       # tạo dữ liệu dựng sẵn snapshot.zip
+├── .github/workflows/snapshot.yml  # GitHub tự tạo snapshot mỗi ngày giao dịch
 ├── .streamlit/config.toml       # giao diện tối cho Streamlit
 ├── render.yaml                  # cấu hình đưa lên Render.com
 ├── run.py                       # khởi động máy chủ

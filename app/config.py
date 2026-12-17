@@ -20,6 +20,11 @@ VN_TZ = timezone(timedelta(hours=7))
 # Số năm lịch sử tải về lần đầu (cổ phiếu HOSE)
 HISTORY_YEARS = int(os.environ.get("VQD_HISTORY_YEARS", "5"))
 
+# Dữ liệu dựng sẵn do GitHub Actions tạo mỗi ngày (xem .github/workflows/snapshot.yml).
+# Khi app khởi động mà chưa có dữ liệu sẽ tải file này về thay vì tải lại toàn bộ lịch sử.
+SNAPSHOT_URL = os.environ.get(
+    "VQD_SNAPSHOT_URL", "https://github.com/tranductuantbk/ckvn/releases/download/data-latest/snapshot.zip")
+
 # Chu kỳ làm mới (giây)
 LIVE_REFRESH_SEC = int(os.environ.get("VQD_LIVE_REFRESH", "60"))     # giá trong phiên
 MODEL_REFRESH_SEC = int(os.environ.get("VQD_MODEL_REFRESH", "300"))  # tính lại mô hình

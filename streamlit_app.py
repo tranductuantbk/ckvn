@@ -13,7 +13,7 @@ import streamlit as st
 
 # ---- Cấu hình trước khi nạp app.config ------------------------------------
 try:  # cho phép đặt VQD_DEMO / VQD_HISTORY_YEARS trong Secrets của Streamlit Cloud
-    for _k in ("VQD_DEMO", "VQD_HISTORY_YEARS", "FRED_API_KEY"):
+    for _k in ("VQD_DEMO", "VQD_HISTORY_YEARS", "FRED_API_KEY", "VQD_SNAPSHOT_URL"):
         if _k in st.secrets:
             os.environ.setdefault(_k, str(st.secrets[_k]))
 except Exception:
@@ -362,7 +362,7 @@ with st.sidebar:
 # ============================================================================
 if not engine.analytics:
     st.markdown("### ⏳ Đang tải dữ liệu lần đầu...")
-    st.info("Lần đầu cần tải vài năm dữ liệu toàn sàn HOSE + vĩ mô (khoảng 1–3 phút). Trang sẽ tự hiển thị khi xong.")
+    st.info("Đang nạp dữ liệu (thường vài giây nhờ dữ liệu dựng sẵn; nếu chưa có thì tải đầy đủ mất 1–3 phút). Trang sẽ tự hiển thị khi xong.")
     step = engine.state.get("sync_step") or ("Đang tính mô hình..." if engine.state.get("computing") else "Đang khởi động...")
     st.caption(step)
     for k, v in engine.state["errors"].items():

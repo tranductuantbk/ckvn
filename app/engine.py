@@ -3,7 +3,7 @@ import logging
 import threading
 import time
 
-from . import analytics, config, demo
+from . import analytics, config, demo, snapshot
 from .market_clock import in_session_window, vn_now
 from .store import Store
 from .sync import Syncer
@@ -64,7 +64,12 @@ class Engine:
                     self.compute()
             return
 
-        # Có dữ liệu cũ thì tính ngay để giao diện hiển thị sớm
+        # Chưa có dữ liệu -> nạp dữ liệu dựng sẵn (vài giây) thay vì tải lại toàn bộ lịch sử
+        if not self.store.scalar("SELECT COUNT(*) FROM prices"):
+            self.state["sync_step"] = "Đang nạp dữ liệu dựng sẵn..."
+            if snapshot.restore(self.store, config.SNAPSHOT_URL):
+                self.state["last_full_sync"] = self.store.get_meta("last_full_sync")
+        # Có dữ liệu thì tính ngay để giao diện hiển thị sớm, rồi mới cập nhật phần mới ở chế độ nền
         if self.store.scalar("SELECT COUNT(*) FROM prices"):
             self.compute()
         self.syncer.full()
