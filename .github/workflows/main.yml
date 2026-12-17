@@ -1,0 +1,35 @@
+# Mỗi ngày giao dịch lúc 16:15 giờ Việt Nam: tải dữ liệu mới nhất, đóng gói snapshot.zip
+# và đưa lên Releases (thẻ "data-latest"). App Streamlit/Render nạp file này khi khởi động.
+name: Cập nhật dữ liệu dựng sẵn
+
+on:
+  schedule:
+    - cron: "15 9 * * 1-5"   # 09:15 UTC = 16:15 giờ VN, Thứ 2 - Thứ 6
+  workflow_dispatch:          # cho phép bấm chạy tay trong tab Actions
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài thư viện
+        run: pip install requests pandas numpy scipy duckdb
+      - name: Tải dữ liệu và tạo snapshot.zip
+        env:
+          VQD_HISTORY_YEARS: "3"
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python tools/make_snapshot.py
+      - name: Đưa lên Releases (data-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view data-latest >/dev/null 2>&1 || \
+            gh release create data-latest --title "Dữ liệu dựng sẵn" --notes "Tự động cập nhật mỗi ngày giao dịch" --latest=false
+          gh release upload data-latest snapshot.zip --clobber
