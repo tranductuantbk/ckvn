@@ -13,7 +13,7 @@ import streamlit as st
 
 # ---- Cấu hình trước khi nạp app.config ------------------------------------
 try:  # cho phép đặt VQD_DEMO / VQD_HISTORY_YEARS trong Secrets của Streamlit Cloud
-    for _k in ("VQD_DEMO", "VQD_HISTORY_YEARS"):
+    for _k in ("VQD_DEMO", "VQD_HISTORY_YEARS", "FRED_API_KEY"):
         if _k in st.secrets:
             os.environ.setdefault(_k, str(st.secrets[_k]))
 except Exception:

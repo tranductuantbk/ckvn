@@ -46,4 +46,6 @@ YAHOO_SERIES = {
     "BZ=F": "Dầu Brent (USD/thùng)",
     "^GSPC": "S&P 500",
 }
+# Khi FRED không truy cập được: lấy từ Yahoo thay thế (mã Yahoo -> mã FRED)
+FRED_YAHOO_BACKUP = {"^VIX": "VIXCLS", "^TNX": "DGS10", "2YY=F": "DGS2"}
 INDEX_SYMBOLS = ["VNINDEX", "VN30", "HNX", "UPCOM"]

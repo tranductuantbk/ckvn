@@ -11,8 +11,9 @@ def _corr(window_ret):
 
 def analyze(ret, window=120, top_k=3, step=5, history=500):
     ret = ret.dropna(how="all")
-    if len(ret) < window + 10:
+    if len(ret) < 70:  # quá ít phiên
         return None
+    window = min(window, len(ret) - 10)  # dữ liệu còn ngắn -> thu nhỏ cửa sổ thay vì bỏ trống
     C, cols, T = _corr(ret.iloc[-window:])
     N = len(cols)
     vals, vecs = np.linalg.eigh(C.values)

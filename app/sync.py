@@ -1,5 +1,6 @@
 """Đồng bộ dữ liệu từ các nguồn miễn phí vào DuckDB."""
 import logging
+import os
 import time
 from datetime import timedelta
 
@@ -51,9 +52,11 @@ class Syncer:
 
     def sync_prices(self):
         def run():
+            target = (vn_now() - timedelta(days=365 * config.HISTORY_YEARS)).date()
+            first = self.store.scalar("SELECT MIN(date) FROM prices")
             last = self.store.scalar("SELECT MAX(date) FROM prices")
-            if last is None:
-                start = (vn_now() - timedelta(days=365 * config.HISTORY_YEARS)).strftime("%Y-%m-%d")
+            if last is None or pd.Timestamp(first).date() > target + timedelta(days=30):
+                start = target.strftime("%Y-%m-%d")  # chưa có hoặc thiếu lịch sử -> tải lại từ đầu
             else:
                 start = (pd.Timestamp(last) - timedelta(days=5)).strftime("%Y-%m-%d")
 
@@ -94,8 +97,18 @@ class Syncer:
 
         def fred():
             total = 0
+            key = os.environ.get("FRED_API_KEY") or None
             for sid in config.FRED_SERIES:
-                df = macro_src.fred_series(sid)
+                df = macro_src.fred_series(sid, api_key=key)  # lỗi ở chuỗi đầu -> dừng ngay, không chờ lâu
+                df["series"] = sid
+                total += self.store.upsert("macro", df, ["series", "date", "value"])
+            return total
+
+        def fred_backup():
+            # FRED đôi khi chặn/treo với máy chủ đám mây -> lấy VIX, lợi suất Mỹ từ Yahoo thay thế
+            total = 0
+            for ysym, sid in config.FRED_YAHOO_BACKUP.items():
+                df = macro_src.yahoo_series(ysym)
                 df["series"] = sid
                 total += self.store.upsert("macro", df, ["series", "date", "value"])
             return total
@@ -107,7 +120,10 @@ class Syncer:
                 df["series"] = sym
                 total += self.store.upsert("macro", df, ["series", "date", "value"])
             return total
-        ok &= self._step("Vĩ mô Mỹ (FRED)", fred)
+        fred_ok = self._step("Vĩ mô Mỹ (FRED)", fred)
+        if not fred_ok:
+            self._step("VIX & lợi suất Mỹ (Yahoo, dự phòng FRED)", fred_backup)
+        ok &= fred_ok
         ok &= self._step("Tỷ giá & hàng hoá (Yahoo)", yahoo)
         return ok
 

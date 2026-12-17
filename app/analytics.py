@@ -142,8 +142,9 @@ def compute(store):
         "spx": _macro_card(mac["^GSPC"], "", 1) if "^GSPC" in mac else None,
     }
     gstress = None
-    if macro_cards["vix"] and macro_cards["hy"]:
-        g = np.nanmean([macro_cards["vix"]["pct_1y"] or 50, macro_cards["hy"]["pct_1y"] or 50])
+    if macro_cards["vix"]:  # dùng VIX + HY spread (nếu có)
+        parts = [macro_cards["vix"]["pct_1y"]] + ([macro_cards["hy"]["pct_1y"]] if macro_cards["hy"] else [])
+        g = np.nanmean([x if x is not None else 50 for x in parts])
         gstress = {"pct": float(g), "code": "STRESS" if g >= 75 else ("WATCH" if g >= 50 else "CALM"),
                    "label": "Căng thẳng" if g >= 75 else ("Cần theo dõi" if g >= 50 else "Ổn định"),
                    "tone": "bad" if g >= 75 else ("warning" if g >= 50 else "good")}

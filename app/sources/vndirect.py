@@ -31,17 +31,19 @@ def bulk_prices(date_from, date_to=None, floor="HOSE", progress=None):
     """Giá điều chỉnh của toàn bộ cổ phiếu một sàn trong khoảng ngày (phân trang 20.000 dòng)."""
     q = f"date:gte:{date_from}" + (f"~date:lte:{date_to}" if date_to else "") + f"~floor:{floor}~type:STOCK"
     fields = "code,date,adOpen,adHigh,adLow,adClose,nmVolume,nmValue"
-    rows, page = [], 1
+    rows, page, total_pages, total = [], 1, None, None
     while True:
         # Sắp xếp 2 khoá (ngày giảm dần, mã tăng dần) để phân trang ổn định, không trùng/thiếu dòng
         j = get(f"{FINFO}/stock_prices?sort=date:desc~code:asc&q={q}&size=20000&page={page}&fields={fields}",
                 headers=REF, timeout=90)
         data = j.get("data") or []
         rows.extend(data)
-        total_pages = j.get("totalPages") or 1
+        if total_pages is None:  # API chỉ trả totalPages/totalElements ở trang đầu
+            total_pages = j.get("totalPages") or 1
+            total = j.get("totalElements")
         if progress:
             progress(page, total_pages)
-        if page >= total_pages or not data:
+        if not data or page >= total_pages or (total and len(rows) >= total):
             break
         page += 1
     if not rows:
