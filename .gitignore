@@ -1,0 +1,22 @@
+# Môi trường Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Dữ liệu tải về (tự tạo lại khi chạy)
+data/*.duckdb
+data/*.duckdb.wal
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Thư mục tạm để upload lên GitHub qua web
+GITHUB_UPLOAD/
+
+# File thừa
+fredgraph.zip
+WALCL.csv

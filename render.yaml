@@ -1,0 +1,13 @@
+# Cấu hình triển khai lên Render.com (gói Free) - Render đọc file này khi tạo "Blueprint"
+services:
+  - type: web
+    name: ckvn
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py --host 0.0.0.0 --port $PORT --no-browser
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: VQD_HISTORY_YEARS   # 3 năm cho khởi động nhanh hơn trên gói miễn phí
+        value: "3"
